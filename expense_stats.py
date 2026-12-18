@@ -17,6 +17,11 @@ def average_expense(expenses):
 
 
 def highest_expense(expenses):
+    if not expenses:
+        raise ValueError("消費紀錄不可為空")
+    for entry in expenses:
+        if entry["amount"] < 0:
+            raise ValueError(f"金額不可為負數：{entry['item']}")
     return max(expenses, key=lambda entry: entry["amount"])
 
 
