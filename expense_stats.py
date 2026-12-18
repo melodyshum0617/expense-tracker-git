@@ -6,27 +6,42 @@ EXPENSES = [
 ]
 
 
+def validate_expenses(expenses):
+    if not expenses:
+        raise ValueError("消費紀錄不可為空")
+    for entry in expenses:
+        if not isinstance(entry.get("amount"), (int, float)) or isinstance(entry["amount"], bool):
+            raise ValueError(f"金額必須為數字：{entry.get('item')}")
+        if entry["amount"] < 0:
+            raise ValueError(f"金額不可為負數：{entry.get('item')}")
+
+
 def total_expense(expenses):
+    validate_expenses(expenses)
     return sum(entry["amount"] for entry in expenses)
 
 
 def average_expense(expenses):
-    if not expenses:
-        return 0.0
+    validate_expenses(expenses)
     return total_expense(expenses) / len(expenses)
 
 
 def highest_expense(expenses):
-    if not expenses:
-        raise ValueError("消費紀錄不可為空")
-    for entry in expenses:
-        if entry["amount"] < 0:
-            raise ValueError(f"金額不可為負數：{entry['item']}")
+    validate_expenses(expenses)
     return max(expenses, key=lambda entry: entry["amount"])
 
 
+def build_report(expenses):
+    total = total_expense(expenses)
+    avg = average_expense(expenses)
+    top = highest_expense(expenses)
+    return (
+        f"筆數：{len(expenses)} 筆\n"
+        f"總花費：{total} 元\n"
+        f"平均每筆花費：{avg:.1f} 元\n"
+        f"最高單筆支出：{top['item']}（{top['amount']} 元）"
+    )
+
+
 if __name__ == "__main__":
-    print(f"總花費：{total_expense(EXPENSES)} 元")
-    print(f"平均每筆花費：{average_expense(EXPENSES):.1f} 元")
-    top = highest_expense(EXPENSES)
-    print(f"最高單筆支出：{top['item']}（{top['amount']} 元）")
+    print(build_report(EXPENSES))
